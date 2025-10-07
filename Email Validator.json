@@ -1,0 +1,445 @@
+{
+  "name": "Email Validator",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "email-verify",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cfd489a7-0707-476a-9601-ded7618d233a",
+      "name": "Incoming Webhook",
+      "webhookId": "4de9cf03-d109-41c7-bfa9-38b2b6c65f7c"
+    },
+    {
+      "parameters": {
+        "url": "https://api.apilayer.com/email_verification/check",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $json.body.email }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "OGRCdHAyfDKxxgR8pOCp1QzazIWt4mNA"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d6eae232-1837-4348-a7c5-753ddf4ba2d8",
+      "name": "email-verification"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize verification result\nlet status = \"unreachable\";\n\n// If the HTTP Request node succeeded\nif ($json[\"format_valid\"] !== undefined) {\n  status = $json[\"format_valid\"] ? \"valid\" : \"invalid\";\n}\n\nreturn [\n  {\n    json: {\n      timestamp: new Date().toISOString(),  // ISO UTC timestamp\n      email: $json[\"email\"],\n      product: $json[\"product\"],\n      verification_status: status\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        0
+      ],
+      "id": "b8c5e90a-bc50-4944-93d4-10d31e573c1a",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.verification_status }}",
+                    "rightValue": "valid",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "604bdbc0-34d9-4076-ae45-295976af1da9"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "15af43fc-a759-496a-978f-5ccc3d4748d7",
+                    "leftValue": "={{ $json.verification_status }}",
+                    "rightValue": "invalid",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6d108506-e24c-4706-b773-f289832463b8",
+                    "leftValue": "={{ $json.verification_status }}",
+                    "rightValue": "unreachable",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8f45dccb-5307-4c77-8430-73b81472b06a",
+                    "leftValue": "={{ $json.verification_status }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notExists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "cc94a422-abe7-4e38-a421-a5f461c2d800",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JxGG6sLiB4ghJP9iMWKYc5CJPvnhJnpPREv5alqXKak",
+          "mode": "list",
+          "cachedResultName": "Email Verification",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JxGG6sLiB4ghJP9iMWKYc5CJPvnhJnpPREv5alqXKak/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JxGG6sLiB4ghJP9iMWKYc5CJPvnhJnpPREv5alqXKak/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            " timestamp": "={{ $json.timestamp }}",
+            "email": "={{ $json.email }}",
+            "product": "={{ $('Incoming Webhook').item.json.body.product }}",
+            "verification_status": "={{ $json.verification_status }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": " timestamp",
+              "displayName": " timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "verification_status",
+              "displayName": "verification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        -112
+      ],
+      "id": "50c758f2-2ccd-4d53-b4ca-5acc65f3870a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vFqc6481AHgUrMHY",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"success\",\n  \"saved\": true\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        992,
+        32
+      ],
+      "id": "31adb677-b1a0-460f-8853-0e4becee214c",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"reason\": \"invalid_email\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        992,
+        208
+      ],
+      "id": "2d0041c1-f6b4-40c1-85b6-6e3776b6b15d",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"reason\": \"email_api_unreachable\"\n}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        992,
+        400
+      ],
+      "id": "319bc10b-12be-47cb-b876-cf8fd1a213fe",
+      "name": "Respond to Webhook2"
+    }
+  ],
+  "pinData": {
+    "Incoming Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "chan-compliant-raphael.ngrok-free.app",
+            "user-agent": "curl/8.5.0",
+            "content-length": "46",
+            "accept": "*/*",
+            "content-type": "application/json",
+            "x-forwarded-for": "2400:adc7:2111:da00:db5a:3e1e:b414:b655",
+            "x-forwarded-host": "chan-compliant-raphael.ngrok-free.app",
+            "x-forwarded-proto": "https",
+            "accept-encoding": "gzip"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "email": "test@gmail.com",
+            "product": "Book"
+          },
+          "webhookUrl": "https://chan-compliant-raphael.ngrok-free.app/webhook-test/email-verify",
+          "executionMode": "test"
+        }
+      }
+    ],
+    "email-verification": [
+      {
+        "json": {
+          "email": "test@gmail.com",
+          "did_you_mean": "",
+          "user": "test",
+          "domain": "gmail.com",
+          "format_valid": true,
+          "mx_found": true,
+          "smtp_check": false,
+          "catch_all": null,
+          "role": false,
+          "disposable": false,
+          "free": true,
+          "score": 0.48
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Incoming Webhook": {
+      "main": [
+        [
+          {
+            "node": "email-verification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "email-verification": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "24c2cb1e-a7b1-4ba1-9f4a-5a960be3c119",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "685dc1a4b424752c5f80117ce1559e991cfd28fcc2a9c5eea8b79d1e20f22a8a"
+  },
+  "id": "QJNtFyACFp7lKihq",
+  "tags": []
+}
